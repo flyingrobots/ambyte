@@ -31,7 +31,7 @@ fn evaluate(expr: &CoreExpr, messages: [&str; 3]) -> String {
             messages[index].to_owned()
         }
         CoreExpr::Const(CoreValue::String(s)) => s.clone(),
-        CoreExpr::Call { callee, args } if callee == "core.string.concat" => {
+        CoreExpr::Call { callee, args, .. } if callee == "core.string.concat" => {
             assert_eq!(args.len(), 2);
             evaluate(&args[0], messages) + &evaluate(&args[1], messages)
         }

@@ -1,0 +1,20 @@
+package examples.summary@1;
+
+use lawpack example.thread@1 digest "MANIFEST" as thread;
+
+type Snapshot = {
+  opening: String<max=128>,
+  middle: String<max=128>,
+  latest: String<max=128>,
+};
+
+type Digest = { summary: String<max=259>, };
+
+intent summarizeThread(input: Snapshot)
+  returns Digest
+  profile thread.extract
+  basis none
+  budget <= thread.extractBudget
+{
+  return { summary: input.opening + " … " + input.latest };
+}
