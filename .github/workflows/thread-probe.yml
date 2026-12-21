@@ -12,7 +12,8 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
-      - run: rustfmt +1.100.1 --edition 2021 crates/ambyte-syntax/tests/summarize_thread.rs && git diff
+      - run: rustfmt +1.100.1 --edition 2021 crates/ambyte-syntax/tests/summarize_thread.rs && git diff --exit-code
       - run: cargo +1.100.1 test -p ambyte-syntax --test summarize_thread -- --nocapture
       - if: always()
         run: cargo +1.100.1 clippy -p ambyte-syntax --test summarize_thread -- -D warnings
+      - run: cargo +1.100.1 xtask contract-check

@@ -68,10 +68,15 @@ fn summarize_thread_contract() {
 
 fn denied(effect: &str) {
     let call = format!("thread.{effect}(input.opening)");
-    let attack = format!("{call} else domain.Denied;\n  return");
-    let source = SOURCE.replacen("return {", &format!("{attack} {{"), 1);
+    let attack = format!("{call} else domain.Denied;");
+    let source = SOURCE.replacen("return {", &format!("{attack}\n  return {{"), 1);
     let errors = compile(&source).unwrap_err();
-    println!("{errors:#?}");
+    if effect == "sendMessage" {
+        let diagnostic = format!("{errors:#?}");
+        println!("{diagnostic}");
+        let guide = include_str!("../../../fixtures/lang/summarize-thread/README.md");
+        assert!(guide.contains(&diagnostic));
+    }
     assert_eq!(errors.len(), 1);
     let cause = &errors[0];
     assert!(source[cause.span.start..cause.span.end].contains(&call));
@@ -102,14 +107,4 @@ fn cannot_buy_inference() {
 #[test]
 fn cannot_delete_account() {
     denied("deleteAccount");
-}
-
-#[test]
-fn inspect_bounds() {
-    for max in [258, 259, 260, 261, 512] {
-        for sep in ["...", " … "] {
-            let candidate = SOURCE.replace("259", &max.to_string()).replace("...", sep);
-            println!("probe {max} {sep} {:?}", compile(&candidate).map(|_| ()));
-        }
-    }
 }
