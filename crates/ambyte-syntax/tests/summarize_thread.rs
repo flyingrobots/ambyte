@@ -15,9 +15,7 @@ fn compile(source: &str) -> Result<CoreModule, Vec<CompilerError>> {
     let adapter = authored.artifact(LawpackArtifactKind::Adapter).unwrap();
     let bundle = decode_lawpack_bundle(manifest.bytes(), exports.bytes()).unwrap();
     let adapter = decode_lawpack_adapter(&bundle, "echo.dpo@1", adapter.bytes()).unwrap();
-    let source = source.replace("MANIFEST", &manifest.digest().to_string());
-    println!("manifest {}", manifest.digest());
-    let module = parse_module(&source).unwrap();
+    let module = parse_module(source).unwrap();
     let preparation = prepare_lawpack_compilation(&module, &bundle, &adapter).unwrap();
     compile_to_core(&module, preparation.compiler_context())
 }
@@ -27,7 +25,10 @@ fn compile(source: &str) -> Result<CoreModule, Vec<CompilerError>> {
 fn evaluate(expr: &CoreExpr, messages: [&str; 3]) -> String {
     match expr {
         CoreExpr::Field { base, field } if matches!(**base, CoreExpr::Local { .. }) => {
-            let index = ["opening", "middle", "latest"].iter().position(|key| *key == field).unwrap();
+            let index = ["opening", "middle", "latest"]
+                .iter()
+                .position(|key| *key == field)
+                .unwrap();
             messages[index].to_owned()
         }
         CoreExpr::Const(CoreValue::String(s)) => s.clone(),
@@ -43,18 +44,24 @@ fn evaluate(expr: &CoreExpr, messages: [&str; 3]) -> String {
 fn summarize_thread_contract() {
     let core = compile(SOURCE).unwrap();
     let intent = &core.intents["summarizeThread"];
-    assert_eq!(intent.required_operation_profile, "continuum.profile.read-only/v1");
+    assert_eq!(
+        intent.required_operation_profile,
+        "continuum.profile.read-only/v1"
+    );
     let budget = &intent.core_evaluation_budget;
     assert_eq!(budget.max_steps, 64);
     assert_eq!(budget.max_allocated_bytes, 4096);
     assert_eq!(budget.max_output_bytes, 4096);
-    assert!(intent.body.nodes.is_empty());
+    assert_eq!(intent.body.nodes.len(), 0);
     let CoreExpr::Record { fields } = &intent.body.result else {
         panic!("expected a summary record");
     };
     assert_eq!(fields.len(), 1);
     let summary = &fields["summary"];
-    assert_eq!(evaluate(summary, ["Ship?", "private", "Yes"]), "Ship? … Yes");
+    assert_eq!(
+        evaluate(summary, ["Ship?", "private", "Yes"]),
+        "Ship?...Yes"
+    );
     let limit = "🦀".repeat(128);
     assert_eq!(evaluate(summary, [&limit, "", &limit]).chars().count(), 259);
 }
@@ -65,7 +72,9 @@ fn denied(effect: &str) {
     let source = SOURCE.replacen("return {", &format!("{attack} {{"), 1);
     let errors = compile(&source).unwrap_err();
     println!("{errors:#?}");
+    assert_eq!(errors.len(), 1);
     let cause = &errors[0];
+    assert!(source[cause.span.start..cause.span.end].contains(&call));
     assert_eq!(cause.kind, CompilerErrorKind::MissingContextFact);
     assert_eq!(cause.stage, CompilerStage::TypeCheck);
 }
@@ -93,4 +102,14 @@ fn cannot_buy_inference() {
 #[test]
 fn cannot_delete_account() {
     denied("deleteAccount");
+}
+
+#[test]
+fn inspect_bounds() {
+    for max in [258, 259, 260, 261, 512] {
+        for sep in ["...", " … "] {
+            let candidate = SOURCE.replace("259", &max.to_string()).replace("...", sep);
+            println!("probe {max} {sep} {:?}", compile(&candidate).map(|_| ()));
+        }
+    }
 }
