@@ -100,3 +100,13 @@ validation. The evidence and plan preserve this correction explicitly.
 | Case ID | Status | Kind | Requirements | Scenario and oracle | Evidence | Fixtures | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | LAUTH-TP-021 | implemented | Test workspace lifetime | LAUTH-REQ-009 | Owned public-build test directories are unique and removed on unwinding, without deleting another live workspace. | configurable_cell_test_directories_cleanup_on_unwind | crates/ambyte-cli/tests/configurable_causal_cell.rs | PR248 review finding; no runtime behavior change. |
+
+## Thread summary example
+
+| Requirement ID | Status | Requirement | Source |
+| --- | --- | --- | --- |
+| LAUTH-REQ-010 | planned | A bounded thread extract compiles with zero effects. Five attempted host operations fail at the call site. | fixtures/lang/summarize-thread |
+
+| Case ID | Status | Kind | Requirements | Scenario and oracle | Evidence | Fixtures | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LAUTH-TP-022 | planned | Compiler | LAUTH-REQ-010 | Evaluate the compiled extract and reject scan, send, edit, inference and deletion independently. | summarize_thread_contract | crates/ambyte-syntax/tests/summarize_thread.rs | No host execution claim. |

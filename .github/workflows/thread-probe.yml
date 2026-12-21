@@ -1,0 +1,18 @@
+name: Thread example probe
+on:
+  push:
+    branches: [verify/summarize-thread]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal --component rustfmt --component clippy
+      - run: rustfmt +1.100.1 --edition 2021 crates/ambyte-syntax/tests/summarize_thread.rs && git diff
+      - run: cargo +1.100.1 test -p ambyte-syntax --test summarize_thread -- --nocapture
+      - if: always()
+        run: cargo +1.100.1 clippy -p ambyte-syntax --test summarize_thread -- -D warnings
